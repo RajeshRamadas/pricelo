@@ -2,7 +2,7 @@
 
 ## Product Requirements Document (PRD) & Software Design Document (SDD)
 
-**Version:** 1.1\
+**Version:** 1.2\
 **Status:** Draft for product and engineering review\
 **Product:** Pricelo.in\
 **Product type:** AI-powered local reverse-commerce marketplace\
@@ -10,6 +10,8 @@
 **Initial category:** Electronics
 
 ------------------------------------------------------------------------
+
+# PART 1 --- OVERVIEW
 
 # 1. Executive Summary
 
@@ -167,6 +169,19 @@ Unless separately approved, the first release will not require:
 The primary early validation metric is the percentage of submitted
 requests that receive at least one valid, relevant quotation within the
 response window.
+
+## 3.4 Pilot Targets (Proposed)
+
+Review after four weeks of live pilot data.
+
+| KPI | Proposed target |
+|---|---|
+| Requests with at least one valid quotation | 70% or more |
+| Requests with three valid quotations | 40% or more |
+| Median time to first quotation (during shop hours) | 60 minutes or less |
+| Seller quotation response rate | 30% or more |
+| Offer acceptance rate | 15% or more |
+| Complaint rate per accepted offer | 5% or less |
 
 # 4. User Roles
 
@@ -359,6 +374,14 @@ is final unless the platform has a valid basis for that claim.
 -   Notify the seller.
 -   Enable platform-mediated communication.
 
+## 6.8 Fulfilment and Disclosure After Acceptance (Proposed)
+
+- **Pickup:** on acceptance, the customer sees the shop's name, address and map location.
+- **Delivery:** the seller receives the delivery address and recipient name only after the customer gives explicit consent for that order.
+- Phone numbers stay hidden in both cases.
+- Payment is made directly to the seller in the MVP.
+- If the order is cancelled, the seller loses access to the delivery address.
+
 # 7. Seller Functional Requirements --- Pricelo Seller Mobile App
 
 ## 7.1 Seller Registration and Verification
@@ -479,6 +502,36 @@ customer when material.
     three offers are available.
 -   Do not fabricate missing offers.
 
+## 8.6 State Transitions (Proposed)
+
+| From | Event | To |
+|---|---|---|
+| Draft | AI extraction has the mandatory fields | Awaiting Customer Confirmation |
+| Awaiting Customer Confirmation | Customer confirms | Submitted |
+| Submitted | Matching job starts | Matching Sellers |
+| Matching Sellers | No seller qualifies | No Eligible Sellers |
+| Matching Sellers | Request sent to sellers | Dispatched |
+| Dispatched | First valid quotation arrives | Receiving Quotations |
+| Receiving Quotations | Deadline passes or three valid quotations arrive | Offers Ready |
+| Dispatched | Deadline passes with no valid quotation | No Quotations Received |
+| Receiving Quotations, Offers Ready | Customer accepts a valid offer | Offer Selected |
+| Offers Ready | All offers expire | Expired |
+| Offer Selected | Seller confirms the order | Order In Progress |
+| Order In Progress | Completion is confirmed | Completed |
+| Any state before Completed | Customer or admin cancels under policy | Cancelled |
+
+Quotations may still arrive in Offers Ready until the deadline.
+
+Quotation states begin at Submitted. "Received" and "Viewed by Seller" in 8.4 describe the seller's request-target record: Received, Viewed, Declined, Quoted.
+
+## 8.7 Offer Timing (Proposed)
+
+- Default response window: 24 hours, configurable per category.
+- Valid offers are shown as they arrive; the customer need not wait for the deadline.
+- The best three are recalculated on each new, changed or withdrawn quotation.
+- Sellers are reminded once, halfway through the window.
+- A material edit to a submitted request creates a new request version and invalidates earlier quotations.
+
 # 9. Offer Validation and Ranking
 
 ## 9.1 Ranking Objective
@@ -548,6 +601,25 @@ placement must not silently alter organic ranking. Any sponsored
 placement must be clearly labelled and must not displace mandatory
 product compatibility checks.
 
+## 9.7 Scoring Formulas (Proposed)
+
+Each factor is scored from 0 to 100 and combined with the weights in 9.1.
+
+| Factor | Calculation |
+|---|---|
+| Product match | 100 when every requested attribute is confirmed; subtract 10 for each unconfirmed optional attribute |
+| Price | 100 x (lowest eligible total price / this offer's total price), comparing like with like |
+| Seller rating | 20 x (n x r + 5 x 3.5) / (n + 5), where r is the average rating and n the review count |
+| Availability | In stock 100, limited stock 70, orderable 40 |
+
+A new seller with no reviews therefore scores 70 on rating.
+
+## 9.8 Match and Budget Rules (Proposed)
+
+- Exact matches always rank above alternatives, whatever the price.
+- Offers over budget are not excluded. They are labelled "Above budget" and rank below offers within budget in the same match group.
+- A conflict on a mandatory requirement excludes the offer.
+
 # 10. Privacy, Trust and Safety Requirements
 
 Privacy is a core product promise.
@@ -604,6 +676,13 @@ cybersecurity obligations, GST/invoicing implications, and
 telecom/messaging requirements. Privacy notices, consent, grievance
 handling, seller terms and customer terms must be prepared before public
 launch.
+
+## 10.6 Contact Masking and AI Data Use (Proposed)
+
+- Detect and mask phone numbers, email addresses and payment handles in quotation notes, request text and messages.
+- Strip metadata from all uploaded images. Flag images that show contact details for review.
+- Send the AI provider only what the task needs, never account identifiers, phone numbers or exact location.
+- State in the privacy notice that request text and images are processed by a third-party AI provider, and record consent.
 
 ------------------------------------------------------------------------
 
@@ -900,6 +979,17 @@ Recommended entities:
   complaints              Reports and disputes
   audit_logs              Security and administrative events
 
+Additional tables (Proposed):
+
+| Table | Purpose |
+|---|---|
+| otp_challenges | Hashed OTPs, expiry and attempt count |
+| consent_records | What was consented to, by whom and when |
+| device_tokens | Push notification targets |
+| attachments | Uploaded images and verification documents |
+| ranking_configs | Versioned weights and formulas |
+| order_status_history | Order status changes |
+
 ## 16.1 Database Principles
 
 -   Use internal UUIDs or equivalent non-guessable identifiers.
@@ -985,6 +1075,28 @@ PUT  /api/v1/admin/configuration
 
 Every endpoint must enforce authentication, object-level authorization,
 input validation, rate limits and audit requirements as applicable.
+
+## 17.7 Additional Endpoints (Proposed)
+
+``` text
+PUT  /api/v1/customer/requests/{request_id}
+POST /api/v1/customer/offers/{offer_id}/decline
+POST /api/v1/customer/orders/{order_id}/consent-delivery-address
+POST /api/v1/customer/orders/{order_id}/complete
+POST /api/v1/customer/orders/{order_id}/review
+GET  /api/v1/seller/profile
+PUT  /api/v1/seller/profile
+PUT  /api/v1/seller/categories
+POST /api/v1/seller/orders/{order_id}/status
+POST /api/v1/devices
+DELETE /api/v1/devices/{device_id}
+POST /api/v1/uploads/images
+POST /api/v1/complaints
+GET  /api/v1/admin/complaints
+PUT  /api/v1/admin/complaints/{complaint_id}
+POST /api/v1/admin/sellers/{seller_id}/reject
+POST /api/v1/admin/sellers/{seller_id}/reinstate
+```
 
 # 18. Main Workflow
 
@@ -1312,6 +1424,16 @@ design:
                           localization-ready      
   -----------------------------------------------------------------------
 
+## 26.1 Scope Conflicts to Resolve
+
+| Conflict | Proposed resolution | Status |
+|---|---|---|
+| Image requests are in AC-04 but in Phase 2 (24) | Move to Phase 2 and drop AC-04 from MVP | To confirm |
+| Messaging is used in 10.3 and 18 but is in Phase 2 | Include basic text messaging in MVP | To confirm |
+| Ratings are weighted 20% but reviews are in Phase 2 | Include a simple star rating in MVP | To confirm |
+| 8.5 needs reminders but automated reminders are in Phase 2 | Include one deadline reminder in MVP | To confirm |
+| Categories are confirmed in 1.1 but "Recommended" in 26 | Treat as confirmed | To confirm |
+
 ------------------------------------------------------------------------
 
 # PART 7 --- FINAL PRODUCT DEFINITION
@@ -1410,4 +1532,4 @@ relevant nearby sellers compete for the purchase.
 
 ------------------------------------------------------------------------
 
-**Document end --- Pricelo.in PRD & SDD, Version 1.1**
+**Document end --- Pricelo.in PRD & SDD, Version 1.2**
