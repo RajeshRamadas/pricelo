@@ -170,11 +170,11 @@ The primary early validation metric is the percentage of submitted
 requests that receive at least one valid, relevant quotation within the
 response window.
 
-## 3.4 Pilot Targets (Proposed)
+## 3.4 Pilot Targets
 
 Review after four weeks of live pilot data.
 
-| KPI | Proposed target |
+| KPI | Target |
 |---|---|
 | Requests with at least one valid quotation | 70% or more |
 | Requests with three valid quotations | 40% or more |
@@ -321,6 +321,8 @@ specifications.
 
 ## 6.3 Image-Based Request
 
+**Release:** Phase 2. MVP requests are text only.
+
 -   Allow customers to upload a product photo, screenshot or reference
     image.
 -   AI may identify visible brand/model clues and product attributes.
@@ -374,7 +376,7 @@ is final unless the platform has a valid basis for that claim.
 -   Notify the seller.
 -   Enable platform-mediated communication.
 
-## 6.8 Fulfilment and Disclosure After Acceptance (Proposed)
+## 6.8 Fulfilment and Disclosure After Acceptance
 
 - **Pickup:** on acceptance, the customer sees the shop's name, address and map location.
 - **Delivery:** the seller receives the delivery address and recipient name only after the customer gives explicit consent for that order.
@@ -502,7 +504,7 @@ customer when material.
     three offers are available.
 -   Do not fabricate missing offers.
 
-## 8.6 State Transitions (Proposed)
+## 8.6 State Transitions
 
 | From | Event | To |
 |---|---|---|
@@ -524,7 +526,7 @@ Quotations may still arrive in Offers Ready until the deadline.
 
 Quotation states begin at Submitted. "Received" and "Viewed by Seller" in 8.4 describe the seller's request-target record: Received, Viewed, Declined, Quoted.
 
-## 8.7 Offer Timing (Proposed)
+## 8.7 Offer Timing
 
 - Default response window: 24 hours, configurable per category.
 - Valid offers are shown as they arrive; the customer need not wait for the deadline.
@@ -601,7 +603,7 @@ placement must not silently alter organic ranking. Any sponsored
 placement must be clearly labelled and must not displace mandatory
 product compatibility checks.
 
-## 9.7 Scoring Formulas (Proposed)
+## 9.7 Scoring Formulas
 
 Each factor is scored from 0 to 100 and combined with the weights in 9.1.
 
@@ -614,7 +616,7 @@ Each factor is scored from 0 to 100 and combined with the weights in 9.1.
 
 A new seller with no reviews therefore scores 70 on rating.
 
-## 9.8 Match and Budget Rules (Proposed)
+## 9.8 Match and Budget Rules
 
 - Exact matches always rank above alternatives, whatever the price.
 - Offers over budget are not excluded. They are labelled "Above budget" and rank below offers within budget in the same match group.
@@ -677,7 +679,7 @@ telecom/messaging requirements. Privacy notices, consent, grievance
 handling, seller terms and customer terms must be prepared before public
 launch.
 
-## 10.6 Contact Masking and AI Data Use (Proposed)
+## 10.6 Contact Masking and AI Data Use
 
 - Detect and mask phone numbers, email addresses and payment handles in quotation notes, request text and messages.
 - Strip metadata from all uploaded images. Flag images that show contact details for review.
@@ -979,7 +981,7 @@ Recommended entities:
   complaints              Reports and disputes
   audit_logs              Security and administrative events
 
-Additional tables (Proposed):
+Additional tables:
 
 | Table | Purpose |
 |---|---|
@@ -1076,7 +1078,7 @@ PUT  /api/v1/admin/configuration
 Every endpoint must enforce authentication, object-level authorization,
 input validation, rate limits and audit requirements as applicable.
 
-## 17.7 Additional Endpoints (Proposed)
+## 17.7 Additional Endpoints
 
 ``` text
 PUT  /api/v1/customer/requests/{request_id}
@@ -1270,6 +1272,9 @@ suspension and appeal process.
 -   Best-three offer ranking.
 -   Customer offer comparison and acceptance.
 -   Basic in-app notifications.
+-   Basic in-app text messaging.
+-   Star rating after a completed order.
+-   One deadline reminder to sellers.
 -   Privacy and audit controls.
 
 ## Phase 2 --- Improve Matching and Engagement
@@ -1277,10 +1282,10 @@ suspension and appeal process.
 -   Image-based product identification.
 -   Improved model/variant catalogue.
 -   AI-assisted alternative recommendations.
--   In-app messaging.
+-   Richer in-app messaging.
 -   Seller inventory shortcuts.
--   Automated reminders.
--   Reviews and seller performance.
+-   Additional automated reminders.
+-   Written reviews and seller performance.
 -   Better analytics and fraud detection.
 
 ## Phase 3 --- Transaction Capabilities
@@ -1316,11 +1321,8 @@ suspension and appeal process.
   AC-03                   Structured request      Extracted fields can be
                                                   reviewed and edited
 
-  AC-04                   Image request           Customer can upload an
-                                                  image and receive an
-                                                  analysis with
-                                                  uncertainty where
-                                                  appropriate
+  AC-04                   Image request           Moved to Phase 2; not
+                                                  part of MVP acceptance
 
   AC-05                   Seller onboarding       Seller can register and
                                                   complete required
@@ -1393,14 +1395,14 @@ design:
   Seller app              Pricelo Seller mobile   Confirmed
                           app                     
 
-  Initial categories      Mobiles, computers,     Recommended
+  Initial categories      Mobiles, computers,     Confirmed
                           TVs/audio               
 
   Search radius           10 km                   Confirmed initial
                                                   default
 
-  Request response window Configurable; pilot     To define
-                          value to be tested      
+  Request response window 24 hours, configurable  Confirmed
+                          per category            
 
   Customer budget         Share only with         Recommended
   visibility              customer consent        
@@ -1424,15 +1426,15 @@ design:
                           localization-ready      
   -----------------------------------------------------------------------
 
-## 26.1 Scope Conflicts to Resolve
+## 26.1 Resolved Scope Conflicts
 
-| Conflict | Proposed resolution | Status |
+| Conflict | Resolution | Status |
 |---|---|---|
-| Image requests are in AC-04 but in Phase 2 (24) | Move to Phase 2 and drop AC-04 from MVP | To confirm |
-| Messaging is used in 10.3 and 18 but is in Phase 2 | Include basic text messaging in MVP | To confirm |
-| Ratings are weighted 20% but reviews are in Phase 2 | Include a simple star rating in MVP | To confirm |
-| 8.5 needs reminders but automated reminders are in Phase 2 | Include one deadline reminder in MVP | To confirm |
-| Categories are confirmed in 1.1 but "Recommended" in 26 | Treat as confirmed | To confirm |
+| Image requests are in AC-04 but in Phase 2 (24) | Move to Phase 2 and drop AC-04 from MVP | Accepted |
+| Messaging is used in 10.3 and 18 but is in Phase 2 | Include basic text messaging in MVP | Accepted |
+| Ratings are weighted 20% but reviews are in Phase 2 | Include a simple star rating in MVP | Accepted |
+| 8.5 needs reminders but automated reminders are in Phase 2 | Include one deadline reminder in MVP | Accepted |
+| Categories are confirmed in 1.1 but "Recommended" in 26 | Treat as confirmed | Accepted |
 
 ------------------------------------------------------------------------
 
